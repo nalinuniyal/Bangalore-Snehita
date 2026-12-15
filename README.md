@@ -118,7 +118,7 @@ docs/ARCHITECTURE.md    design decisions and trade-offs
 The full step-by-step production guide is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version:
 
 1. Push the repo to GitHub and import it in Vercel.
-2. Set **Root Directory** to `apps/web`. Vercel detects the npm workspace and installs from the root.
+2. Set **Root Directory** to `apps/web` and Framework Preset to Next.js, with no Output Directory override. `apps/web/vercel.json` forces the Next.js preset. Vercel detects the npm workspace and installs from the root.
 3. Add the environment variables from `.env.example` (Production and Preview). Leave `ALLOW_DEMO_ADMIN` unset in production.
 4. Set `NEXT_PUBLIC_SITE_URL` to the production URL and add the matching Supabase redirect URL.
 5. Restrict the Google browser key to your domains, and the server key to the Routes API.
