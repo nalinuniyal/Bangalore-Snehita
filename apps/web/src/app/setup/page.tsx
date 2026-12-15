@@ -61,7 +61,7 @@ export default function SetupPage() {
       <Card className="p-5 text-sm text-muted">
         <p className="mb-1 font-semibold text-fg">Security notes</p>
         <ul className="list-inside list-disc space-y-1">
-          <li>Only variables prefixed NEXT_PUBLIC_ reach the browser. The Claude key, Google server key and Supabase service-role key stay on the server.</li>
+          <li>Only variables prefixed NEXT_PUBLIC_ reach the browser. AI provider keys, the Google server key and Supabase service-role key stay on the server.</li>
           <li>Restrict the browser Maps key by HTTP referrer, and the server key by API (Routes API only).</li>
           <li>Health endpoint: <code className="text-cyan">/api/health</code> reports configured booleans, never secrets.</li>
         </ul>

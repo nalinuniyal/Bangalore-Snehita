@@ -4,7 +4,7 @@ The order below matters: the database comes first, then keys, then the web app, 
 
 ## 0. Before you start
 
-You need accounts on GitHub, Supabase, Vercel, Anthropic (Claude Console), Google Cloud and optionally PostHog and Upstash. Have a domain ready, for example `snehita.in`.
+You need accounts on GitHub, Supabase, Vercel, xAI (for Grok) or Google AI Studio (for Gemini), Google Cloud and optionally PostHog and Upstash. Have a domain ready, for example `snehita.in`.
 
 Locally: Node 20.9+, npm 10+, the Supabase CLI (`npm i -g supabase` or `brew install supabase/tap/supabase`) and `psql`.
 
@@ -35,17 +35,27 @@ Locally: Node 20.9+, npm 10+, the Supabase CLI (`npm i -g supabase` or `brew ins
 8. **Backups.** On the Pro plan, enable Point-in-Time Recovery. At minimum, confirm daily backups are on.
 9. **Copy the keys** from Project Settings → API: the Project URL, the `anon` key and the `service_role` key. The service role key bypasses RLS. Only ever put it in server env vars.
 
-## 2. Claude API
+## 2. AI provider (Grok or Gemini)
 
-1. In the Claude Console, create an API key for a dedicated workspace (for example "snehita-prod").
-2. Set a **monthly spend limit** on that workspace. The app's rate limit is 20 AI requests per minute per IP, but a hard cap in the Console is the real safety net.
-3. Env: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL=claude-opus-5-5`, `ANTHROPIC_EFFORT=low`.
+Pick one. The app uses whichever key it finds (`AI_PROVIDER=auto`), or you can force one with `AI_PROVIDER=xai` or `AI_PROVIDER=gemini`.
+
+**Option A: xAI Grok**
+1. Sign in at console.x.ai, add credits, and create an API key.
+2. Set a spending limit in the console.
+3. Env: `XAI_API_KEY`. The default model is `grok-4.7`; change it with `AI_MODEL`.
+
+**Option B: Google Gemini**
+1. Create a key at aistudio.google.com/apikey. Or, in Google Cloud, enable the **Generative Language API** on the same key you use for Routes (step 3).
+2. Use a billed project for production. Free-tier quotas are low, and Google may use free-tier prompts to improve its products.
+3. Env: `GEMINI_API_KEY`, or the shared `GOOGLE_API_KEY`. The default model is `gemini-4-hydrogen`; change it with `AI_MODEL`.
+
+Groq (`GROQ_API_KEY`) and Claude (`ANTHROPIC_API_KEY`) are also supported if you switch later. The app's rate limit is 20 AI requests per minute per IP, but a spend cap in the provider console is the real safety net. If the provider fails or the key is wrong, chat falls back to the offline engine and says so.
 
 ## 3. Google Cloud (traffic and maps)
 
 1. Create a project and **enable billing**. Enable the **Routes API**. Enable Maps JavaScript API only if you plan to switch maps from OpenStreetMap.
-2. Create the **server key** (`GOOGLE_MAPS_SERVER_API_KEY`):
-   - API restriction: Routes API only.
+2. Create the **server key** (`GOOGLE_MAPS_SERVER_API_KEY`, or `GOOGLE_API_KEY` if you want one key for both Routes and Gemini):
+   - API restriction: Routes API only. Add Generative Language API too if this key also serves Gemini.
    - Application restriction: none, because Vercel has no fixed egress IPs. Rely on the API restriction plus quotas.
 3. Optional **browser key** (`NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY`): restrict it to HTTP referrers `https://<your-domain>/*` and the Maps JavaScript API.
 4. In APIs & Services → Quotas, cap Routes API requests per day, and add a **billing budget alert**. Each traffic comparison makes 4 Routes calls, cached for 3 minutes.
@@ -72,10 +82,12 @@ This is a small code change that is not done yet. Ask Claude to do it when you'r
    | `NEXT_PUBLIC_SUPABASE_URL` | from step 1 |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | from step 1 |
    | `SUPABASE_SERVICE_ROLE_KEY` | from step 1, **server only** |
-   | `ANTHROPIC_API_KEY` | from step 2 |
-   | `ANTHROPIC_MODEL` | `claude-opus-5-5` |
-   | `ANTHROPIC_EFFORT` | `low` |
-   | `GOOGLE_MAPS_SERVER_API_KEY` | from step 3 |
+   | `AI_PROVIDER` | `auto` (or `xai` / `gemini`) |
+   | `XAI_API_KEY` | from step 2, option A |
+   | `GEMINI_API_KEY` | from step 2, option B (or use `GOOGLE_API_KEY`) |
+   | `GOOGLE_API_KEY` | optional: one Google key for Gemini and Routes |
+   | `AI_MODEL` | optional model override |
+   | `GOOGLE_MAPS_SERVER_API_KEY` | from step 3 (skip if you set `GOOGLE_API_KEY`) |
    | `NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY` | optional |
    | `WEATHER_PROVIDER` | `open-meteo` |
    | `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST` | optional |
@@ -86,10 +98,10 @@ This is a small code change that is not done yet. Ask Claude to do it when you'r
 
 ## 6. Check the live site
 
-1. `https://<your-domain>/api/health` should show Supabase, Claude and Google Routes as configured.
+1. `https://<your-domain>/api/health` should show Supabase, Snehita AI (Grok or Gemini) and Google Routes as configured.
 2. `/setup` should show every integration as connected.
 3. Sign up with a real email, confirm, sign in, save a place, and delete your data from `/profile`.
-4. Ask Snehita AI a food question and a traffic question. The traffic answer should say "live" for "now".
+4. Ask Snehita AI a food question and a traffic question. Under each answer, the small line should say "Grok" or "Gemini", not "offline mode". The traffic answer should say "live" for "now".
 5. Open `/admin` as your super admin, edit a place, and confirm the change appears in the audit log.
 6. Make sure a signed-out browser gets redirected from `/admin` and `/profile`.
 

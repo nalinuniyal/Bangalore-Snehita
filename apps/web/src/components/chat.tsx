@@ -21,6 +21,7 @@ interface Msg {
   error?: boolean;
 }
 
+const ENGINE_LABEL: Record<string, string> = { xai: "Grok", gemini: "Gemini", groq: "Groq", anthropic: "Claude", offline: "offline mode" };
 const STORE = "snehita-chat";
 const SUGGESTED = [
   "Plan my evening",
@@ -240,7 +241,7 @@ function AssistantBubble({ m, onRetry }: { m: Msg; onRetry: () => void }) {
       {m.meta && m.meta.traces.length > 0 && (
         <div className="mt-3 border-t border-line pt-2">
           <button onClick={() => setShowTools((s) => !s)} aria-expanded={showTools} className="inline-flex items-center gap-1.5 text-xs text-subtle hover:text-fg">
-            <Wrench className="size-3" /> {m.meta.traces.length} data lookup{m.meta.traces.length > 1 ? "s" : ""} · {m.meta.engine === "claude" ? "Claude" : "offline mode"}
+            <Wrench className="size-3" /> {m.meta.traces.length} data lookup{m.meta.traces.length > 1 ? "s" : ""} · {ENGINE_LABEL[m.meta.engine] ?? "offline mode"}
             <ChevronDown className={cn("size-3 transition", showTools && "rotate-180")} />
           </button>
           {showTools && (

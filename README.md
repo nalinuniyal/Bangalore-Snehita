@@ -18,7 +18,7 @@ This repository holds **Phase 1, the working web MVP**, with an architecture rea
 | Neighbourhood discovery | `/neighbourhoods`, `/neighbourhoods/[slug]` | 18 areas with Kannada names, maps, places per area |
 | Business discovery | `/explore` | Search with synonyms, category/area/budget/veg/open-now filters, list + map |
 | Business detail | `/place/[slug]` | Why visit, what to order advisor, insider tips, plan your visit, map, nearby, sources, report outdated info |
-| Snehita AI | `/ai` | Claude with tool calling over our verified data; offline engine fallback |
+| Snehita AI | `/ai` | xAI Grok, Google Gemini, Groq or Claude with tool calling over our verified data; offline engine fallback |
 | Traffic-aware journeys | `/traffic` | Now vs +30 vs +60 min, alternatives, leave-now/wait advice |
 | Food & drink | `/food` | Dish-first discovery; alcohol only after a 21+ confirmation |
 | My plans | `/plans` | Saved places (Supabase or local storage) |
@@ -47,13 +47,15 @@ With no environment variables the app runs in **demo mode**:
 
 ## Configuration
 
+**Using Grok and a Google key (no Claude needed):** set `XAI_API_KEY` for chat and `GOOGLE_API_KEY` for traffic. Or use Gemini for chat instead of Grok: enable both the Generative Language API and the Routes API on that one Google key, and leave `XAI_API_KEY` empty.
+
 Copy `.env.example` to `apps/web/.env.local` and fill in what you have. Each variable is documented in that file. Summary:
 
 | Integration | Variables | Without it |
 |---|---|---|
 | Supabase | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | In-memory demo repository and demo sign-in |
-| Claude API | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-opus-5-5`), `ANTHROPIC_EFFORT` | Offline rule-based answers, labelled |
-| Google Routes | `GOOGLE_MAPS_SERVER_API_KEY` | Heuristic "estimated" journeys |
+| Snehita AI | `AI_PROVIDER` (auto), plus one of `XAI_API_KEY`, `GEMINI_API_KEY` / `GOOGLE_API_KEY`, `GROQ_API_KEY`, `ANTHROPIC_API_KEY`; optional `AI_MODEL` | Offline rule-based answers, labelled |
+| Google Routes | `GOOGLE_MAPS_SERVER_API_KEY` (or the shared `GOOGLE_API_KEY`) | Heuristic "estimated" journeys |
 | Google Maps JS | `NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY` (referrer-restricted) | Leaflet + OpenStreetMap |
 | Weather | `WEATHER_PROVIDER=open-meteo` | Card shows "Unavailable" if the API can't be reached |
 | PostHog | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | No analytics |
@@ -98,7 +100,8 @@ apps/web/               Next.js 16 app (App Router, React 19, Tailwind v4)
   src/lib/
     data/               Repository interface + Supabase and demo implementations
     providers/          traffic (Google Routes / heuristic), weather (Open-Meteo)
-    ai/                 Claude loop, tools, prompt, offline engine
+    ai/                 provider switch, OpenAI-compatible loop (Grok/Gemini/Groq),
+                        Claude loop, tools, prompt, offline engine
     supabase/           SSR + browser clients
     rate-limit.ts, cache.ts, log.ts, env.ts, auth.ts
   src/proxy.ts          session refresh + route protection (Next 16 "proxy")

@@ -255,7 +255,8 @@ export interface ChatResponse {
   places: Pick<Business, "slug" | "name" | "neighbourhood" | "categories" | "isDemo">[];
   journey?: JourneyComparison;
   traces: ToolTrace[];
-  engine: "claude" | "offline";
+  /** "offline" = rule-based engine; otherwise the AI provider id (xai, gemini, groq, anthropic). */
+  engine: "xai" | "gemini" | "groq" | "anthropic" | "offline";
   model?: string;
   notice?: string;
 }

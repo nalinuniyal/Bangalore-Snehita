@@ -4,7 +4,7 @@ import type { Business, ChatContext, ChatResponse, ChatTurn, JourneyComparison, 
 import { env } from "../env";
 import { log } from "../log";
 import type { Repository } from "../data";
-import { CLAUDE_TOOLS, runTool } from "./tools";
+import { CLAUDE_TOOLS, mentionsPlace, runTool } from "./tools";
 import { SYSTEM_PROMPT, contextBlock } from "./prompt";
 
 const MAX_TOOL_ROUNDS = 6;
@@ -86,13 +86,13 @@ export async function runClaudeChat(repo: Repository, turns: ChatTurn[], ctx: Ch
 
   function finish(reply: string): ChatResponse {
     // Only surface place cards for places actually mentioned in the reply.
-    const mentioned = [...placeMap.values()].filter((p) => reply.toLowerCase().includes(p.name.toLowerCase().split(" (")[0]));
+    const mentioned = [...placeMap.values()].filter((p) => mentionsPlace(reply, p.name));
     return {
       reply,
       places: (mentioned.length ? mentioned : []).slice(0, 6).map((p) => ({ slug: p.slug, name: p.name, neighbourhood: p.neighbourhood, categories: p.categories, isDemo: p.isDemo })),
       journey,
       traces,
-      engine: "claude",
+      engine: "anthropic",
       model: env.anthropicModel,
     };
   }

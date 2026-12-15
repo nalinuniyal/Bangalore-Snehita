@@ -125,3 +125,12 @@ describe("hours + workflow", () => {
     expect(canTransition("verified", "published")).toBe(true);
   });
 });
+
+describe("intent keyword boundaries", () => {
+  it("does not read area names as categories", () => {
+    expect(parseIntent("best dosa near Malleshwaram?").category).toBeUndefined();
+    expect(parseIntent("coffee in Indiranagar").category).toBe("cafes");
+    expect(parseIntent("a good mall in Whitefield").category).toBe("shopping");
+    expect(parseIntent("craft beer in Koramangala").category).toBe("breweries");
+  });
+});

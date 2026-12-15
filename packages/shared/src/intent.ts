@@ -63,18 +63,19 @@ export function parseIntent(text: string): ParsedIntent {
   if (at) out.placeName = at[1].trim();
   if (!out.from) out.neighbourhood = findNeighbourhood(t);
 
+  // Word boundaries matter: "Malleshwaram" contains "mall", "Indiranagar" contains "bar".
   const catMap: [RegExp, CategorySlug][] = [
-    [/brew|beer|pub/, "breweries"],
-    [/cafe|coffee/, "cafes"],
-    [/street food|thindi|chaat/, "street-food"],
-    [/park|lake|garden/, "parks"],
-    [/shop|market|mall/, "shopping"],
-    [/date/, "date-spots"],
-    [/work|laptop/, "work-cafes"],
-    [/gym|fitness|run\b/, "fitness"],
-    [/nightlife|bar|tonight with friends/, "nightlife"],
-    [/hidden gem/, "hidden-gems"],
-    [/tourist|sightseeing|landmark|visit in bangalore/, "attractions"],
+    [/\b(?:brew\w*|beers?|pubs?)\b/, "breweries"],
+    [/\b(?:cafes?|coffee)\b/, "cafes"],
+    [/\b(?:street food|thindi|chaat)\b/, "street-food"],
+    [/\b(?:parks?|lakes?|gardens?)\b/, "parks"],
+    [/\b(?:shop\w*|markets?|malls?)\b/, "shopping"],
+    [/\bdate\b/, "date-spots"],
+    [/\b(?:work from|work-friendly|laptop)\b/, "work-cafes"],
+    [/\b(?:gym|fitness|run|running)\b/, "fitness"],
+    [/\b(?:nightlife|bars?|tonight with friends)\b/, "nightlife"],
+    [/\bhidden gems?\b/, "hidden-gems"],
+    [/\b(?:tourist|sightseeing|landmarks?|visit in bangalore)\b/, "attractions"],
   ];
   for (const [re, c] of catMap) if (re.test(t)) {
     out.category = c;

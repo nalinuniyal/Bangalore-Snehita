@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 /**
  * Fixed-window, per-key rate limiter (in-memory). Protects paid APIs
- * (Claude, Google Routes) from abuse. Replace the Map with Upstash Redis
+ * (AI providers, Google Routes) from abuse. Replace the Map with Upstash Redis
  * for multi-instance deployments; the call sites stay the same.
  */
 const windows = new Map<string, { count: number; resetAt: number }>();

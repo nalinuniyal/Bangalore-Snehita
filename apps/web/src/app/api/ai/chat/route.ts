@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
 import { chatRequestSchema, istNow, type ChatResponse } from "@snehita/shared";
 import { getRepository } from "@/lib/data";
-import { env } from "@/lib/env";
+import { activeAiProvider } from "@/lib/env";
 import { log } from "@/lib/log";
 import { clientKey, rateLimit, tooMany } from "@/lib/rate-limit";
-import { runClaudeChat } from "@/lib/ai/claude";
+import { aiErrorStatus, aiFailureNotice, runAiChat } from "@/lib/ai";
 import { runOfflineChat } from "@/lib/ai/offline";
 
 export const runtime = "nodejs";
@@ -28,19 +27,14 @@ export async function POST(req: Request) {
   const started = Date.now();
 
   let result: ChatResponse;
-  if (env.anthropicApiKey) {
+  const provider = activeAiProvider();
+  if (provider !== "offline") {
     try {
-      result = await runClaudeChat(repo, messages, context, nowIst);
+      result = await runAiChat(repo, messages, context, nowIst);
     } catch (e) {
-      const status = e instanceof Anthropic.APIError ? e.status : undefined;
-      log("error", "ai.claude_failed", { status, error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
+      log("error", "ai.provider_failed", { provider, status: aiErrorStatus(e), error: e instanceof Error ? e.message.slice(0, 200) : String(e) });
       result = await runOfflineChat(repo, messages, context);
-      result.notice =
-        e instanceof Anthropic.RateLimitError
-          ? "Snehita AI is busy right now, so this answer comes from offline mode."
-          : e instanceof Anthropic.AuthenticationError
-            ? "The Claude API key is invalid, so this answer comes from offline mode. An admin should check the Setup page."
-            : "Snehita AI hit a snag, so this answer comes from offline mode.";
+      result.notice = aiFailureNotice(e);
     }
   } else {
     try {

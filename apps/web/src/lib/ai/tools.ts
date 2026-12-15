@@ -51,7 +51,7 @@ export const toolSchemas = {
 
 export type ToolName = keyof typeof toolSchemas;
 
-/** JSON-schema tool definitions sent to Claude (kept in sync with the zod schemas above). */
+/** JSON-schema tool definitions sent to the AI provider (kept in sync with the zod schemas above). */
 export const CLAUDE_TOOLS: Anthropic.Tool[] = [
   {
     name: "search_places",
@@ -266,4 +266,13 @@ export async function runTool(repo: Repository, name: string, rawInput: unknown)
       };
     }
   }
+}
+
+/** True if the reply names the place, by full name or by its bracketed short name, e.g. "Central Tiffin Room (CTR)". */
+export function mentionsPlace(reply: string, name: string) {
+  const text = reply.toLowerCase();
+  const [base, alias] = name.toLowerCase().split(" (");
+  if (text.includes(base)) return true;
+  const short = alias?.replace(")", "").trim();
+  return Boolean(short && short.length >= 3 && new RegExp(`\\b${short.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text));
 }

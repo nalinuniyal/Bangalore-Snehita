@@ -6,7 +6,7 @@ import { runTool } from "./tools";
 const nbName = (slug?: string) => NEIGHBOURHOODS.find((n) => n.slug === slug)?.name ?? slug;
 
 /**
- * Offline engine used when ANTHROPIC_API_KEY is not set (or Claude is down).
+ * Offline engine used when no AI provider key is set (or the provider is down).
  * Same tools, rule-based understanding, template replies. Always labelled.
  */
 export async function runOfflineChat(repo: Repository, turns: ChatTurn[], ctx: ChatContext): Promise<ChatResponse> {
@@ -130,6 +130,6 @@ export async function runOfflineChat(repo: Repository, turns: ChatTurn[], ctx: C
     journey,
     traces,
     engine: "offline",
-    notice: "Snehita AI is in offline mode (no Claude API key configured), so answers use simple rules over the same data.",
+    notice: "Snehita AI is in offline mode (no AI provider key configured), so answers use simple rules over the same data.",
   };
 }
