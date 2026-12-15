@@ -112,6 +112,8 @@ docs/ARCHITECTURE.md    design decisions and trade-offs
 
 ## Deployment (Vercel + Supabase)
 
+The full step-by-step production guide is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Short version:
+
 1. Push the repo to GitHub and import it in Vercel.
 2. Set **Root Directory** to `apps/web`. Vercel detects the npm workspace and installs from the root.
 3. Add the environment variables from `.env.example` (Production and Preview). Leave `ALLOW_DEMO_ADMIN` unset in production.
