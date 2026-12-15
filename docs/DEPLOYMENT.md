@@ -73,8 +73,8 @@ This is a small code change that is not done yet. Ask Claude to do it when you'r
 
 1. In Vercel, choose **Add New → Project** and import the GitHub repo.
 2. In **Settings → Build and Deployment**, use exactly these settings:
-   - **Root Directory:** `apps/web` (type it in and save; it is not the repo root).
-   - **Framework Preset:** Next.js. `apps/web/vercel.json` also forces this, because a project first imported from the repo root is saved as "Other", and "Other" causes the error `No Output Directory named "public" found`.
+   - **Root Directory:** leave it empty (the repo root) or set `apps/web`. Both work: `vercel.json` at the root and `apps/web/vercel.json` each force the Next.js preset and point Vercel at the right build output. Without them, a project imported from the repo root is saved as "Other", which fails with `No Output Directory named "public" found`.
+   - **Framework Preset:** Next.js.
    - **Build Command, Output Directory and Install Command:** all overrides turned **off** (leave them empty).
    - **Include files outside the root directory in the Build Step:** on (the default). The app needs `packages/shared`.
 3. **Region:** under Settings → Functions, choose **Mumbai (bom1)** so the server is next to Supabase.
