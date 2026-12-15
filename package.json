@@ -1,0 +1,25 @@
+{
+  "name": "bangalore-snehita",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bangalore Snehita - your AI-powered Bengaluru city companion",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @snehita/web",
+    "build": "npm run build -w @snehita/web",
+    "start": "npm run start -w @snehita/web",
+    "lint": "npm run lint -w @snehita/web",
+    "typecheck": "npm run typecheck -w @snehita/shared && npm run typecheck -w @snehita/web",
+    "test": "npm run test -w @snehita/shared && npm run test -w @snehita/web",
+    "db:seed:generate": "tsx scripts/generate-seed.ts"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}
